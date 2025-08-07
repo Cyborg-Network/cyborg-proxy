@@ -48,8 +48,8 @@ async fn handle_connection(stream: tokio::net::TcpStream) {
                 };
 
                 // Connect to the target backend WebSocket
-                let target_url = format!("ws://{}:8081", proxy_message.target_ip);
-                let backend_ws = match connect_async(&target_url).await {
+                //let target_url = format!("ws://{}:8081", proxy_message.target_ip);
+                let backend_ws = match connect_async(&proxy_message.target_ip).await {
                     Ok((backend_ws, _)) => backend_ws,
                     Err(e) => {
                         eprintln!("Failed to connect to node: {}", e);
