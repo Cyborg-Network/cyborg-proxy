@@ -6,6 +6,9 @@ use tokio_tungstenite::accept_async;
 use tokio_tungstenite::connect_async;
 use futures_util::{SinkExt, StreamExt};
 
+mod backend_url;
+use backend_url::backend_url;
+
 #[derive(Serialize, Deserialize)]
 struct ProxyMessage {
     target_ip: String,
@@ -48,7 +51,13 @@ async fn handle_connection(stream: tokio::net::TcpStream) {
                 };
 
                 // Connect to the target backend WebSocket
-                let target_url = format!("ws://{}:8081", proxy_message.target_ip);
+                let target_url = match backend_url(&proxy_message.target_ip) {
+                    Some(url) => url,
+                    None => {
+                        eprintln!("Rejected invalid target_ip: {:?}", proxy_message.target_ip);
+                        continue;
+                    }
+                };
                 let backend_ws = match connect_async(&target_url).await {
                     Ok((backend_ws, _)) => backend_ws,
                     Err(e) => {
